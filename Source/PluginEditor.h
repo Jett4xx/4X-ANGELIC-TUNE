@@ -69,6 +69,24 @@ private:
     AngelicProcessor& proc;
 };
 
+// XY pad: left-right = Tilt (dark <-> bright), up-down = Formant shift (semitones).
+class FormantPad : public juce::Component
+{
+public:
+    explicit FormantPad (AngelicProcessor& p) : proc (p) {}
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent& e) override;
+    void mouseDrag (const juce::MouseEvent& e) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    void mouseDoubleClick (const juce::MouseEvent&) override;
+    float time = 0.0f;
+private:
+    juce::Rectangle<float> padArea() const;
+    void setFrom (juce::Point<float>);
+    void setBoth (float tiltNorm, float formantNorm);
+    AngelicProcessor& proc;
+};
+
 class AngelicEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
@@ -92,8 +110,9 @@ private:
 
     PianoKeys piano;
     DoublerOrb orb;
+    FormantPad formantPad;
 
-    juce::Slider pitchSlider, formantSlider, speedSlider, amountSlider, refSlider;
+    juce::Slider pitchSlider, speedSlider, amountSlider, refSlider;
     // Heaven tab
     juce::Slider reverbSlider, shimmerSlider, airSlider;
     // Experimental tab
@@ -108,7 +127,7 @@ private:
 
     using SA = juce::AudioProcessorValueTreeState::SliderAttachment;
     SA speedAtt, amountAtt, refAtt, reverbAtt, shimmerAtt, airAtt,
-       warpAtt, crushAtt, robotAtt, harmAtt, spreadAtt, driftAtt, pitchAtt, formantAtt;
+       warpAtt, crushAtt, robotAtt, harmAtt, spreadAtt, driftAtt, pitchAtt;
     juce::AudioProcessorValueTreeState::ButtonAttachment stabAtt, lockAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> themeAtt;
 
