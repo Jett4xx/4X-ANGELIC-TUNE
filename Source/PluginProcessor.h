@@ -46,7 +46,7 @@ private:
     PitchShifter shMain[2], shV1, shV2, shShim, shH[4];
     PsolaVoice psola;
     juce::Reverb reverb;
-    juce::IIRFilter airF[2];
+    juce::IIRFilter airF[2], tiltLo[2], tiltHi[2];
     juce::AudioBuffer<float> revBuf;
 
     float ratio = 1.0f, targetRatio = 1.0f;
@@ -64,7 +64,7 @@ private:
                        *pReverb = nullptr, *pShimmer = nullptr, *pAir = nullptr,
                        *pWarp = nullptr, *pCrush = nullptr, *pRobot = nullptr,
                        *pHarm = nullptr, *pSpread = nullptr, *pDrift = nullptr, *pPitch = nullptr,
-                       *pFormant = nullptr, *pFormLock = nullptr;
+                       *pFormant = nullptr, *pFormLock = nullptr, *pTilt = nullptr;
     std::atomic<float>* pNote[12] {};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AngelicProcessor)
