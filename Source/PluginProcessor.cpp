@@ -28,6 +28,7 @@ AngelicProcessor::AngelicProcessor()
     pPitch   = apvts.getRawParameterValue ("pitch");
     pFormant = apvts.getRawParameterValue ("formant");
     pFormLock = apvts.getRawParameterValue ("formlock");
+    pTilt    = apvts.getRawParameterValue ("tilt");
     for (int i = 0; i < 12; ++i)
         pNote[i] = apvts.getRawParameterValue ("note" + juce::String (i));
 }
@@ -62,6 +63,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout AngelicProcessor::createLayo
         NormalisableRange<float> (-12.0f, 12.0f, 0.01f), 0.0f,
         AudioParameterFloatAttributes().withLabel ("st")));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { "formlock", 1 }, "Formant Lock", false));
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "tilt", 1 }, "Tilt",
+        NormalisableRange<float> (-100.0f, 100.0f, 0.1f), 0.0f,
+        AudioParameterFloatAttributes().withLabel ("%")));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { "stab", 1 }, "Stabilizer", true));
     pct ("dwidth", "Doubler Width", 60.0f);
     pct ("dmix",   "Doubler Mix",   0.0f);
@@ -104,6 +108,7 @@ void AngelicProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     for (int v = 0; v < 4; ++v) { shH[v].reset ((float) v * 0.25f); hRatio[v] = hTarget[v] = 1.0f; }
     hGain = hGainTarget = 0.0f;
     airF[0].reset(); airF[1].reset();
+    for (int ch = 0; ch < 2; ++ch) { tiltLo[ch].reset(); tiltHi[ch].reset(); }
     lfoPhase = ringPhase = 0.0f;
     held[0] = held[1] = 0.0f;
     crushCnt = 0;
@@ -396,6 +401,24 @@ void AngelicProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
 
             for (int ch = 0; ch < numCh; ++ch)
                 buffer.addFrom (ch, 0, revBuf, ch, 0, n, rev * 0.35f);
+        }
+    }
+    // Tilt (Formant Pad): dark <-> bright, pivot around 800 Hz
+    if (lock)
+    {
+        const float t = pTilt->load() * 0.01f;
+        if (std::abs (t) > 0.001f)
+        {
+            const double gH = std::pow (10.0, 9.0 * (double) t / 20.0);
+            const auto lo = juce::IIRCoefficients::makeLowShelf  (sr, 800.0, 0.7, (float) (1.0 / gH));
+            const auto hi = juce::IIRCoefficients::makeHighShelf (sr, 800.0, 0.7, (float) gH);
+            for (int ch = 0; ch < numCh; ++ch)
+            {
+                tiltLo[ch].setCoefficients (lo);
+                tiltHi[ch].setCoefficients (hi);
+                tiltLo[ch].processSamples (buffer.getWritePointer (ch), n);
+                tiltHi[ch].processSamples (buffer.getWritePointer (ch), n);
+            }
         }
     }
 }
