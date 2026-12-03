@@ -676,7 +676,6 @@ void AngelicEditor::paint (juce::Graphics& g)
     g.setFont (juce::Font (juce::FontOptions (13.0f, juce::Font::bold)));
     g.setColour (gold);
 g.drawText("Label", getLocalBounds(), juce::Justification::centred, true);}
-
 void AngelicEditor::resized()
 {
     themeBox.setBounds (634, 12, 122, 24);
