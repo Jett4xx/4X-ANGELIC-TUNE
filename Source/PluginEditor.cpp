@@ -675,8 +675,7 @@ void AngelicEditor::paint (juce::Graphics& g)
     g.drawText ("TUNING (A)",  refSlider.getX(), refSlider.getY() - 14, 120, 14, juce::Justification::centredLeft);
     g.setFont (juce::Font (juce::FontOptions (13.0f, juce::Font::bold)));
     g.setColour (gold);
-    g.drawText ("FORMANT", formantSlider.getX(), formantSlider.getY() - 18, formantSlider.getWidth(), 16, juce::Justification::centred);
-}
+g.drawText("Label", getLocalBounds(), juce::Justification::centred, true);}
 
 void AngelicEditor::resized()
 {
